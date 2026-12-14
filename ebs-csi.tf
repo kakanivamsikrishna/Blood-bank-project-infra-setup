@@ -25,14 +25,14 @@ resource "aws_iam_role_policy_attachment" "ebs_csi_policy" {
 }
 
 resource "aws_eks_pod_identity_association" "ebs_csi" {
-  cluster_name    = aws_eks_cluster.mycluster.name
+  cluster_name    = aws_eks_cluster.my-eks-cluster.name
   namespace       = "kube-system"
   service_account = "ebs-csi-controller-sa"
   role_arn        = aws_iam_role.ebs_csi_role.arn
 }
 
 resource "aws_eks_addon" "ebs_csi" {
-  cluster_name = aws_eks_cluster.mycluster.name
+  cluster_name = aws_eks_cluster.my-eks-cluster.name
   addon_name   = "aws-ebs-csi-driver"
 
   depends_on = [

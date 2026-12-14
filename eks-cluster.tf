@@ -33,9 +33,9 @@ resource "aws_eks_node_group" "my-eks-node-group" {
     min_size     = 1
   }
 
-  launch_template {
+   launch_template {
     id      = aws_launch_template.EKS-Launch-Template.id
-    version = "$Latest"
+    version = aws_launch_template.EKS-Launch-Template.latest_version
   }
 
   depends_on = [
