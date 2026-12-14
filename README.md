@@ -213,6 +213,7 @@ resource "aws_iam_role_policy_attachment" "ecr_readonly" {
 - **`depends_on` for route table associations**: nodes must have internet access at boot to download images and join the cluster.
 
 ```hcl
+
 resource "aws_eks_cluster" "my-eks-cluster" {
   name     = "my-eks-cluster"
   role_arn = aws_iam_role.eks-role.arn
@@ -247,9 +248,9 @@ resource "aws_eks_node_group" "my-eks-node-group" {
     min_size     = 1
   }
 
-  launch_template {
+   launch_template {
     id      = aws_launch_template.EKS-Launch-Template.id
-    version = "$Latest"
+    version = aws_launch_template.EKS-Launch-Template.latest_version
   }
 
   depends_on = [
@@ -286,7 +287,7 @@ resource "aws_launch_template" "EKS-Launch-Template" {
 
 ## 1.7 `ebs-csi.tf` (new - fixes the "PVC Pending" problem)
 
-Kubernetes cannot create AWS disks by itself. It uses a CSI (Container Storage Interface) driver. For EBS this is the `aws-ebs-csi-driver`, and EKS does **not** install it by default. Without it, any PVC that uses provisioner `ebs.csi.aws.com` stays `Pending` forever.
+Kubernetes cannot create AWS disks by itself. It uses a CSI (Container Storage Interface) driver. For EBS, this is the `aws-ebs-csi-driver`, and EKS does **not** install it by default. Without it, any PVC that uses provisioner `ebs.csi.aws.com` stays `Pending` forever.
 
 The driver also needs IAM permission to create and attach EBS volumes. We grant it with **EKS Pod Identity**:
 
@@ -298,6 +299,7 @@ The driver also needs IAM permission to create and attach EBS volumes. We grant 
 > **Alternative (older method):** IRSA, which uses an OIDC provider and a service account annotation. Pod Identity is simpler and is AWS's current recommendation.
 
 ```hcl
+
 resource "aws_eks_addon" "pod_identity" {
   cluster_name = aws_eks_cluster.my-eks-cluster.name
   addon_name   = "eks-pod-identity-agent"
